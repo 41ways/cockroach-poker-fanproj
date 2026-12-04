@@ -323,8 +323,43 @@ test('특수 카드 값 — 맞는 카드가 없으면 아무 2장, 손에 낼 �
   await sleep(REVEAL);
   assert.strictEqual(t2.room.tribute, null, '낼 카드가 없으면 바로 넘어간다');
   assert.strictEqual(t2.room.starter, t2.ps[1].id);
-  assert.strictEqual(t2.room.phase, 'playing', '손에 특수 카드 두 장이 있으니 빈손이 아니다');
+  assert.strictEqual(t2.room.loser, t2.ps[1].id, '손에 특수 카드만 남았으니 빈손 — 진다');
+  assert.strictEqual(t2.room.loseWhy, 'special');
   t.done(); t2.done();
+});
+
+test('손에 특수 카드만 남으면 빈손 — 마지막 검은 카드 공격이 실패해도 판이 끝난다', async () => {
+  // 사용자 제보: 손에 검은 카드 1장만 남은 사람이 그걸 내밀었다가 "거짓말!" 에 맞히면,
+  // 돌려받은 검은 카드 때문에 손이 안 비어 영영 지지 않고 같은 카드가 오가기만 했다
+  const t = table('royal', 3);
+  const bl = card('black');
+  t.setup([[bl], [card('rat'), card('toad')], [card('fly')]], [card('stink')]);
+  t.send(0, { t: 'give', card: bl.id, to: t.ps[1].id, claim: 'rat' });
+  t.send(1, { t: 'call', sayTrue: false });            // 검은 카드는 늘 틀린다 → 맞혔다 → 내민 P1 이 돌려받는다
+  await sleep(REVEAL);
+  assert.strictEqual(t.room.phase, 'over', '판이 끝나야 한다');
+  assert.strictEqual(t.room.loser, t.ps[0].id);
+  assert.strictEqual(t.room.loseWhy, 'special');
+
+  // 신하도 같다 — 생물 말이면 늘 맞으니 "진짜" 로 맞히면 돌아온다
+  const t2 = table('royal', 3);
+  const sub = card('subject');
+  t2.setup([[sub], [card('rat')], [card('fly')]], [card('stink')]);
+  t2.send(0, { t: 'give', card: sub.id, to: t2.ps[1].id, claim: 'bat' });
+  t2.send(1, { t: 'call', sayTrue: true });
+  await sleep(REVEAL);
+  assert.strictEqual(t2.room.loser, t2.ps[0].id);
+  assert.strictEqual(t2.room.loseWhy, 'special');
+
+  // 생물 카드가 한 장이라도 있으면 계속한다
+  const t3 = table('royal', 3);
+  const bl3 = card('black');
+  t3.setup([[bl3, card('bat')], [card('rat')], [card('fly')]], [card('stink')]);
+  t3.send(0, { t: 'give', card: bl3.id, to: t3.ps[1].id, claim: 'rat' });
+  t3.send(1, { t: 'call', sayTrue: false });
+  await sleep(REVEAL);
+  assert.ok(t3.room.tribute && t3.room.tribute.who === t3.ps[0].id, '박쥐로 값을 치른다');
+  t.done(); t2.done(); t3.done();
 });
 
 test('값으로 낸 왕도 벌칙 더미를 부르고, 벌칙 더미에서 나온 특수 카드도 값을 치른다', async () => {

@@ -295,8 +295,19 @@ function afterPlace(room, p, fx) {
     return nudge(room);
   }
   room.starter = p.id;
-  if (!p.hand.length) return finish(room, p, 'empty');
+  const why = outOfCards(p);
+  if (why) return finish(room, p, why);
   nudge(room);
+}
+
+/**
+ * 내밀 차례에 낼 생물 카드가 없으면 진다. 특수 카드(신하 · 검은 카드)만 남은 손도 빈손으로 본다 — 원작에 없는 경우라 정했다.
+ * 그 카드가 무엇인지 모두 알아서 늘 맞히고, 돌려받은 사람은 손이 안 비어 판이 끝나지 않는다.
+ */
+function outOfCards(p) {
+  if (!p.hand.length) return 'empty';
+  if (!p.hand.some(c => !R.isSpecial(c))) return 'special';
+  return null;
 }
 
 /** 카드 내밀기 — 손에서 한 장 골라 누구에게 무엇이라고 말하며 */
@@ -505,7 +516,7 @@ function botAct(room, id) {
 function autoAct(room, p) {
   if (actorOf(room) !== p) return;
   if (room.tribute) return botTribute(room, p);
-  if (!room.chain) return p.hand.length ? botGive(room, p) : finish(room, p, 'empty');
+  if (!room.chain) { const why = outOfCards(p); return why ? finish(room, p, why) : botGive(room, p); }
   if (room.chain.step === 'pass') return botPass(room, p);
   botDecide(room, p);
   // 끊긴 사람 · 시간 초과로 대신 둘 때 몰래 보기를 골랐으면 넘기기까지 이어서 한다 — 안 그러면 판이 한 번 더 멈춘다

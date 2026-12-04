@@ -120,8 +120,8 @@ function one(ed, n) {
   const table = {};
   for (const r of results) {
     const k = `${r.ed} ${r.n}인`;
-    const t = table[k] = table[k] || { 판: 0, 넷: 0, 빈손: 0, 뒤집기평균: 0, 무작위패배율: 0, 기대: (1 / r.n).toFixed(2) };
-    t.판++; if (r.why === 'four') t.넷++; if (r.why === 'empty') t.빈손++;
+    const t = table[k] = table[k] || { 판: 0, 넷: 0, 빈손: 0, 특수만: 0, 뒤집기평균: 0, 무작위패배율: 0, 기대: (1 / r.n).toFixed(2) };
+    t.판++; if (r.why === 'four') t.넷++; if (r.why === 'empty') t.빈손++; if (r.why === 'special') t.특수만++;
     t.뒤집기평균 += r.reveals; t.무작위패배율 += r.randomLost ? 1 : 0;
   }
   for (const t of Object.values(table)) { t.뒤집기평균 = Math.round(t.뒤집기평균 / t.판); t.무작위패배율 = (t.무작위패배율 / t.판).toFixed(2); }

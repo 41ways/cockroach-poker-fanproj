@@ -924,6 +924,7 @@ function renderOver() {
   $('#oTitle').textContent = !L ? '게임 끝' : iLost ? '내가 졌다…' : `${L.name} 패배!`;
   const why = S.loseWhy === 'four'
     ? `앞에 ${NAMES[S.loseKind]}${josa(NAMES[S.loseKind], '이', '가')} ${S.loseAt}장 쌓였다`
+    : S.loseWhy === 'special' ? '손에 특수 카드만 남았다'
     : '내밀 카드가 바닥났다';
   $('#oSub').textContent = L ? `${iLost ? '' : L.name + ' — '}${why}. ${iLost ? '나머지는 모두 이겼어요.' : spec ? '나머지는 모두 승리.' : '나는 살아남았어요! 🎉'}` : '';
   $('#oFinal').innerHTML = S.players.slice().sort((a, b) => (b.id === S.loser) - (a.id === S.loser)).map(p => `

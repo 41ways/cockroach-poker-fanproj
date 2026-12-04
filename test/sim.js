@@ -95,6 +95,7 @@ async function one(ed, n) {
   const loser = room.players.find(p => p.id === room.loser);
   assert.ok(loser);
   if (room.loseWhy === 'four') assert.ok(loser.row[room.loseKind] >= room.loseAt);
+  else if (room.loseWhy === 'special') assert.ok(loser.hand.length && loser.hand.every(R.isSpecial), '특수 카드만 남은 손');
   else assert.strictEqual(loser.hand.length, 0);
   const why = room.loseWhy;
   // 다시 하기 → 대기실
@@ -112,7 +113,7 @@ async function one(ed, n) {
       for (let k = 0; k < GAMES; k++) {
         const why = await one(ed, n);
         const key = `${ed} ${n}인`;
-        stat[key] = stat[key] || { four: 0, empty: 0 };
+        stat[key] = stat[key] || { four: 0, empty: 0, special: 0 };
         stat[key][why]++;
         process.stdout.write('.');
       }
