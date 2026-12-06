@@ -5,6 +5,8 @@
 카드를 엎어서 내밀며 **“이건 박쥐야”** 라고 말하는 허세와 눈치의 온라인 카드 게임.
 **기본판**과 **로얄판**(왕 · 신하 · 검은 카드)을 방장이 골라서 한다. 자리는 **2~6인**, 모자라면 봇으로 채운다.
 
+**설명 영상** — https://www.youtube.com/watch?v=LBE0mODJgoY (규칙 창 맨 위에 영상 카드가 있다)
+
 ![타이틀](assets/screenshots/title.jpg)
 
 ![게임 — 왕 박쥐를 뒤집은 순간](assets/screenshots/game.jpg)
